@@ -65,7 +65,7 @@ output "blob_container_public_url" {
 }
 
 output "ci_app_deploy_client_id" {
-  description = "Client ID of the User-Assigned Managed Identity used by azure-quiz-backend/azure-quiz-frontend's deploy(-aks).yml workflows. Put this value into both repos' AZURE_CLIENT_ID GitHub secret."
+  description = "Client ID of the User-Assigned Managed Identity used by azure-quiz-backend/azure-quiz-frontend's asp-deploy.yml, aks-deploy.yml and swa-deploy.yml workflows. Put this value into both repos' AZURE_CLIENT_ID GitHub secret."
   value       = azurerm_user_assigned_identity.ci_app_deploy.client_id
 }
 
