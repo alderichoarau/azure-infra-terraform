@@ -69,6 +69,8 @@ jobs:
           echo "::endgroup::"
 
       - name: "Apply Let's Encrypt ClusterIssuers (staging + prod)"
+        env:
+          ACME_EMAIL: ${{ inputs.acme_email }}
         run: |
           # HTTP-01 solver routed through the App Routing add-on's own
           # IngressClass -- see setup-cert-manager.sh for why two issuers
@@ -82,7 +84,7 @@ jobs:
           spec:
             acme:
               server: https://acme-staging-v02.api.letsencrypt.org/directory
-              email: ${{ inputs.acme_email }}
+              email: ${ACME_EMAIL}
               privateKeySecretRef:
                 name: letsencrypt-staging-account-key
               solvers:
@@ -97,7 +99,7 @@ jobs:
           spec:
             acme:
               server: https://acme-v02.api.letsencrypt.org/directory
-              email: ${{ inputs.acme_email }}
+              email: ${ACME_EMAIL}
               privateKeySecretRef:
                 name: letsencrypt-prod-account-key
               solvers:

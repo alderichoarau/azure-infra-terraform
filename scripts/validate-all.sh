@@ -50,7 +50,7 @@ for dir in "${DIRECTORIES[@]}"; do
   echo "→ $dir"
   echo "──────────────────────────────────────────────"
 
-  if [ ! -d "$REPO_ROOT/$dir" ]; then
+  if [[ ! -d "$REPO_ROOT/$dir" ]]; then
     echo "::warning:: '$dir' not found, skipping."
     continue
   fi
@@ -63,7 +63,7 @@ for dir in "${DIRECTORIES[@]}"; do
     terraform validate
   )
 
-  if [ $? -ne 0 ]; then
+  if [[ $? -ne 0 ]]; then
     FAILED+=("$dir")
     echo "❌ $dir FAILED"
   else
@@ -73,7 +73,7 @@ for dir in "${DIRECTORIES[@]}"; do
 done
 
 echo "══════════════════════════════════════════════"
-if [ ${#FAILED[@]} -eq 0 ]; then
+if [[ ${#FAILED[@]} -eq 0 ]]; then
   echo "All directories passed fmt/init/validate."
   exit 0
 else

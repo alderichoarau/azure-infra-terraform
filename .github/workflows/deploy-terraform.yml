@@ -203,6 +203,10 @@ jobs:
                 destroy)
                   terraform destroy -input=false -auto-approve -no-color
                   ;;
+                *)
+                  echo "::error::Unknown action '${{ inputs.action }}'."
+                  exit 1
+                  ;;
               esac
             )
             RC=$?

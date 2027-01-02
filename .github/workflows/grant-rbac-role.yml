@@ -81,6 +81,13 @@ jobs:
   grant:
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
+    # Inputs reach the scripts as env vars, never inlined in `run` (script injection).
+    env:
+      ROLE: ${{ inputs.role }}
+      ROLE_CUSTOM: ${{ inputs.role_custom }}
+      RESOURCE_GROUP: ${{ inputs.resource_group }}
+      OBJECT_ID: ${{ inputs.object_id }}
+      PRINCIPAL_TYPE: ${{ inputs.principal_type }}
     steps:
       - name: Azure Login (OIDC)
         uses: alderichoarau/gha-azure-login@v3
@@ -92,34 +99,37 @@ jobs:
       - name: Resolve role name
         id: role
         run: |
-          if [ "${{ inputs.role }}" = "Other (see role_custom)" ]; then
-            if [ -z "${{ inputs.role_custom }}" ]; then
+          if [ "$ROLE" = "Other (see role_custom)" ]; then
+            if [ -z "$ROLE_CUSTOM" ]; then
               echo "::error::role_custom is empty but 'Other (see role_custom)' was chosen for role."
               exit 1
             fi
-            echo "name=${{ inputs.role_custom }}" >> "$GITHUB_OUTPUT"
+            echo "name=$ROLE_CUSTOM" >> "$GITHUB_OUTPUT"
           else
-            echo "name=${{ inputs.role }}" >> "$GITHUB_OUTPUT"
+            echo "name=$ROLE" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Create role assignment
         env:
           AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          ROLE_NAME: ${{ steps.role.outputs.name }}
         run: |
-          SCOPE="/subscriptions/${AZURE_SUBSCRIPTION_ID}/resourceGroups/${{ inputs.resource_group }}"
+          SCOPE="/subscriptions/${AZURE_SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}"
           echo "::group::az role assignment create"
           az role assignment create \
-            --role "${{ steps.role.outputs.name }}" \
-            --assignee-object-id "${{ inputs.object_id }}" \
-            --assignee-principal-type "${{ inputs.principal_type }}" \
+            --role "$ROLE_NAME" \
+            --assignee-object-id "$OBJECT_ID" \
+            --assignee-principal-type "$PRINCIPAL_TYPE" \
             --scope "$SCOPE"
           echo "::endgroup::"
 
       - name: Job summary
         if: always()
+        env:
+          ROLE_NAME: ${{ steps.role.outputs.name }}
         run: |
           echo "## Grant RBAC Role" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **Role** : ${{ steps.role.outputs.name }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **Scope** : rg ${{ inputs.resource_group }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **Object ID** : ${{ inputs.object_id }} (${{ inputs.principal_type }})" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Role** : $ROLE_NAME" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Scope** : rg $RESOURCE_GROUP" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Object ID** : $OBJECT_ID ($PRINCIPAL_TYPE)" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Actor** : @${{ github.actor }}" >> "$GITHUB_STEP_SUMMARY"
