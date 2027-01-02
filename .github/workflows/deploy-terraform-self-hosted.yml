@@ -107,10 +107,10 @@ jobs:
           done
 
       - name: Setup Terraform
-        uses: alderichoarau/gha-setup-terraform@0771aeb92deb5e74d99d718df2ec8421a53871ff # v2
+        uses: alderichoarau/gha-setup-terraform@v2
 
       - name: Azure Login (OIDC)
-        uses: alderichoarau/gha-azure-login@5b1ab82da5d99b622486b3723b63c05336d09cf8 # v3
+        uses: alderichoarau/gha-azure-login@v3
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}

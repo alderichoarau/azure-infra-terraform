@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: "Mirror to Bitbucket"
-        uses: alderichoarau/gha-mirror-bitbucket@2dbd7383371216851917e0cb72aaac49e1747964 # v2
+        uses: alderichoarau/gha-mirror-bitbucket@v2
         with:
           bitbucket-token: ${{ secrets.BITBUCKET_MIRROR_TOKEN }}
           bitbucket-workspace: ${{ vars.BITBUCKET_WORKSPACE }}
