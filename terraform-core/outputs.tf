@@ -70,6 +70,6 @@ output "ci_app_deploy_client_id" {
 }
 
 output "ci_app_deploy_principal_id" {
-  description = "Object ID (not client ID) of ci_app_deploy — ../terraform-managed-services (Key Vault Secrets User) and ../terraform-aks-app (AcrPush) both grant additional roles to this principal, scoped to their own track's resources. Also the value to give the trainer when asking them to run scripts/bootstrap-aks-namespace.sh."
+  description = "Object ID (not client ID) of ci_app_deploy — ../terraform-managed-services (Web App, Static Web App, Key Vault, Storage) and ../terraform-aks-app (AcrPush) both grant additional roles to this principal, scoped to their own track's resources. Also the value to give the trainer when asking them to run scripts/bootstrap-aks-namespace.sh."
   value       = azurerm_user_assigned_identity.ci_app_deploy.principal_id
 }

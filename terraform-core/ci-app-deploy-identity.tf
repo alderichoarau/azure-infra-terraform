@@ -19,13 +19,14 @@
 # federation supports it exactly the same way (client-id/tenant-id/
 # subscription-id in azure/login@v3).
 #
-# Scope: Contributor on the whole Resource Group (data.azurerm_resource_group.rg)
-# — explicit choice, not least-privilege. Simpler than granting the exact
-# per-action roles (Key Vault Secrets User, Website Contributor scoped to one
-# app, AcrPush scoped to one registry, Reader for the tag lookups) separately;
-# the trade-off is this identity can touch anything in the RG, not just the
-# Java backend/frontend resources — including resources created by tracks
-# this directory itself has no knowledge of.
+# Scope: Reader on the whole Resource Group (the deploy workflows look their
+# targets up by tag with `az resource list`), and nothing writable from here.
+# Each track grants the write access its own deployment needs, on its own
+# resources only:
+#   - ../terraform-managed-services — Website Contributor on the Java Web App,
+#     deployment token of the Static Web App, Key Vault Secrets User, and the
+#     java-uploads container (ci-app-deploy-roles.tf, keyvault.tf)
+#   - ../terraform-aks-app — AcrPush on the registry
 # ──────────────────────────────────────────────────────────────────────────────
 
 resource "azurerm_user_assigned_identity" "ci_app_deploy" {
@@ -35,9 +36,9 @@ resource "azurerm_user_assigned_identity" "ci_app_deploy" {
   tags                = local.tags
 }
 
-resource "azurerm_role_assignment" "ci_app_deploy_contributor" {
+resource "azurerm_role_assignment" "ci_app_deploy_reader" {
   scope                = data.azurerm_resource_group.rg.id
-  role_definition_name = "Contributor"
+  role_definition_name = "Reader"
   principal_id         = azurerm_user_assigned_identity.ci_app_deploy.principal_id
 }
 

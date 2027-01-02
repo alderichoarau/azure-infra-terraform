@@ -7,6 +7,7 @@
 #   - app-service-java.tf    — Java backend Web App on the shared plan
 #   - static-web-app-java.tf — Angular frontend (Static Web App)
 #   - storage-java.tf        — Storage container on the shared Storage Account
+#   - ci-app-deploy-roles.tf — what the app repos' CI may do on these resources
 #
 # Reads ../terraform-core's network/storage/ci_app_deploy outputs via
 # data.terraform_remote_state.core rather than duplicating those resources —

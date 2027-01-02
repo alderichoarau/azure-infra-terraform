@@ -87,13 +87,9 @@ resource "azurerm_role_assignment" "backend_kv_secrets_user" {
 
 # The frontend CI (azure-quiz-frontend/deploy.yml) reads backend-api-key via
 # `az keyvault secret show` to bake it into the Angular build. Its identity
-# (ci_app_deploy, ../terraform-core) already has Contributor on the whole
-# Resource Group, but that's not enough on its own: Contributor is
-# control-plane only (create/delete/configure resources) — it grants zero
-# DataActions on any service, so it can't read a secret's *value* from an
-# RBAC-authorized vault any more than Contributor alone lets you read blob
-# contents on the shared Storage Account (see ../terraform-core's own access
-# model). Needs this explicit data-plane role on top.
+# (ci_app_deploy, ../terraform-core) only has Reader on the Resource Group,
+# which is control-plane only: it can find the vault but not read a secret's
+# *value*. Needs this explicit data-plane role on top.
 resource "azurerm_role_assignment" "ci_app_deploy_kv_secrets_user" {
   scope                = azurerm_key_vault.app.id
   role_definition_name = "Key Vault Secrets User"
