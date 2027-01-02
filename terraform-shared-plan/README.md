@@ -22,7 +22,7 @@ between sessions.
 
 ## First-time setup
 
-1. Create the HCP Terraform Cloud workspace `azure-shared-plan-prf2026` in the
+1. Create the HCP Terraform Cloud workspace `azure-shared-plan-nonprod` in the
    `alderic-hoarau` org (UI, or let `terraform init` offer to create it). Set
    its Execution Mode to **Local** (see `backend.tf`'s comment for why).
 2. Either:

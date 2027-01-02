@@ -1,41 +1,42 @@
 # terraform-prometheus
 
-VM Prometheus + Azure Monitor Workspace (Prometheus managé) + Grafana managé —
-la partie la plus chère de ce repo, extraite dans son propre state pour ne
-tourner que lorsqu'on en a explicitement besoin.
+Prometheus VM + Azure Monitor Workspace (managed Prometheus) + managed Grafana:
+the most expensive per-learner part of this repo, kept in its own state so that
+it only runs when it is really needed.
 
-## Pourquoi un répertoire séparé plutôt que le `count = var.enable_prometheus_stack ? 1 : 0` d'avant
+## Why a separate directory
 
-Avant cette extraction, tout ce stack vivait dans l'ancien `terraform/` monolithique
-derrière un flag booléen appliqué resource par resource. Ça marchait, mais chaque
-`terraform apply`/`destroy` du reste de l'infra repassait par ce même state,
-avec le risque de toucher (ou d'oublier de basculer) ce flag. Un répertoire
-séparé rend la séparation structurelle : appliquer ou détruire CE répertoire
-est maintenant le seul toggle qui existe.
+This stack used to live in the former single `terraform/` directory, behind a
+boolean flag applied resource by resource. Every `apply` or `destroy` of the
+rest went through the same state, with the risk of changing that flag or
+forgetting it. With its own directory, applying or destroying it is the only
+switch.
 
-## Dépendances
+## Dependencies
 
-Ce stack lit des valeurs qu'il ne possède pas, via deux `terraform_remote_state` distincts (`main.tf`) :
+It reads values it does not own through two `terraform_remote_state` (`main.tf`):
 
-- `../terraform-core` (`data.terraform_remote_state.core`) — `vnet_name`, pour poser `subnet-prometheus` dans le même VNet
-- `../terraform-python` (`data.terraform_remote_state.python`) — `app_service_hostname` (cible de scrape) et `action_group_id` (pour que ses alertes notifient le même Action Group que `observability.tf`)
+- `../terraform-core`: `vnet_name`, to put `subnet-prometheus` in the same VNet
+- `../terraform-python`: `app_service_hostname` (the scrape target) and
+  `action_group_id` (so that its alerts notify the same Action Group as
+  `observability.tf`)
 
-Les deux doivent donc avoir été appliqués au moins une fois avant ce répertoire.
+Both must have been applied at least once before this directory.
 
-## Utilisation
+## Usage
 
-```
+```bash
 cd terraform-prometheus
 terraform init
 terraform plan
-terraform apply    # démarre tout le stack (VM + Grafana + Prometheus managé)
-...
-terraform destroy  # l'éteint complètement, sans toucher au reste de l'infra
+terraform apply    # starts the whole stack (VM, Grafana, managed Prometheus)
+# ...
+terraform destroy  # removes it, without touching the rest
 ```
 
-Mêmes secrets/OIDC que les autres répertoires — via le workflow générique
+Same secrets and OIDC login as the other directories: through
 `.github/workflows/deploy-terraform.yml` (`directories=terraform-prometheus`),
-ou en local avec `-var="automation_only=true"`.
+or locally with `-var="automation_only=true"`.
 
 ## Terraform reference
 

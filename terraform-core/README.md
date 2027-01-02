@@ -29,8 +29,8 @@ directory's notes on the "one delegation per subnet" constraint).
 
 ## Setup
 
-1. Create the HCP Terraform Cloud workspace `azure-core-alderic-hoarau` (or
-   your own `azure-core-<owner>` if you're a student working from your own
+1. Create the HCP Terraform Cloud workspace `azure-quiz-core-alderic-hoarau-nonprod`
+   (or your own `azure-quiz-core-<owner>-nonprod` if you're a student working from your own
    fork) in the `alderic-hoarau` org, Execution Mode **Local** (see
    `backend.tf`'s comment).
 2. `terraform init && terraform plan` — review, then `terraform apply`
@@ -39,13 +39,13 @@ directory's notes on the "one delegation per subnet" constraint).
 
 ## Consumed by
 
-`../terraform-python`, `../terraform-managed-services` and
-`../terraform-aks-app` each declare:
+`../terraform-python`, `../terraform-managed-services`, `../terraform-aks-app`,
+`../terraform-prometheus` and `../terraform-runner` each declare:
 
 ```hcl
 variable "core_workspace_name" {
   type    = string
-  default = "azure-core-alderic-hoarau"
+  default = "azure-quiz-core-alderic-hoarau-nonprod"
 }
 
 data "terraform_remote_state" "core" {

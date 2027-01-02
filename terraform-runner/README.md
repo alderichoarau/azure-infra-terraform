@@ -1,42 +1,44 @@
 # terraform-runner
 
-VM pour un runner GitHub Actions self-hosted — réduit la dépendance aux minutes `ubuntu-latest`
-hébergées par GitHub pour la CI des repos applicatifs (`azure-quiz-backend`/`azure-quiz-frontend`).
+VM for a self-hosted GitHub Actions runner: the CI of the app repos
+(`azure-quiz-backend`/`azure-quiz-frontend`) depends less on the minutes of
+GitHub's `ubuntu-latest` runners.
 
-Provisioning uniquement : la configuration de la VM (Docker, l'agent runner, le durcissement) est
-gérée séparément par [azure-infra-ansible](https://github.com/alderichoarau/azure-infra-ansible),
-pas par ce répertoire.
+Provisioning only: the configuration of the VM (Docker, runner agent,
+hardening) is done by [azure-infra-ansible](https://github.com/alderichoarau/azure-infra-ansible),
+not here.
 
-## Pourquoi un répertoire séparé
+## Why a separate directory
 
-Une convenance personnelle, pas une dépendance de l'app quiz — appliquer/détruire CE répertoire est
-son propre cycle de vie, découplé du reste. N'a de sens que sur la subscription **prod** (le cohort
-Simplon partagé sur nonprod n'a aucun usage pour un runner CI personnel).
+It is a personal convenience, not something the quiz app depends on: it has its
+own lifecycle. It only makes sense on the **prod** subscription, since the
+cohort sharing `nonprod` has no use for a personal CI runner.
 
-## Dépendances
+## Dependencies
 
-Lit `vnet_name` depuis `../terraform-core` (`data.terraform_remote_state.core`) pour poser
-`subnet-runner` dans le même VNet — doit donc avoir été appliqué au moins une fois avant ce
-répertoire.
+Reads `vnet_name` from `../terraform-core` (`data.terraform_remote_state.core`)
+to put `subnet-runner` in the same VNet: `terraform-core` must have been applied
+at least once before.
 
-## Utilisation
+## Usage
 
-```
+```bash
 cd terraform-runner
 terraform init
 terraform plan
-terraform apply    # crée la VM
-...
-terraform destroy  # la détruit, sans toucher au reste de l'infra
+terraform apply    # creates the VM
+# ...
+terraform destroy  # removes it, without touching the rest
 ```
 
-Mêmes secrets/OIDC que les autres répertoires — via le workflow générique
-`.github/workflows/deploy-terraform.yml` (`directories=terraform-runner`, `environment=prod`), ou en
-local avec `-var="automation_only=true"`.
+Same secrets and OIDC login as the other directories: through
+`.github/workflows/deploy-terraform.yml` (`directories=terraform-runner`,
+`environment=prod`), or locally with `-var="automation_only=true"`.
 
-Après un `apply` réussi, récupère les deux outputs pour `azure-infra-ansible` :
+After an `apply`, `azure-infra-ansible` needs these two outputs. The second one
+is a private key: do not paste it anywhere.
 
-```
+```bash
 terraform output -raw runner_vm_public_ip
 terraform output -raw runner_ssh_private_key
 ```
