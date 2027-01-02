@@ -19,12 +19,12 @@ you're ready to add the prod cluster (`-var='environments=["nonprod","prod"]'`),
 for version bumps, and — unlike the Plan — regularly torn down and recreated
 between AKS-track sessions to cut cost. Not part of any student's per-RG
 apply/destroy cycle — this lives in its own HCP Terraform Cloud workspace
-(`azure-shared-aks-prf2026`) precisely so a student `terraform destroy` in
+(`azure-shared-aks-nonprod`) precisely so a student `terraform destroy` in
 their own workspace can never touch it.
 
 ## First-time setup
 
-1. Create the HCP Terraform Cloud workspace `azure-shared-aks-prf2026` in the
+1. Create the HCP Terraform Cloud workspace `azure-shared-aks-nonprod` in the
    `alderic-hoarau` org (UI, or let `terraform init` offer to create it). Set
    its Execution Mode to **Local** (see `backend.tf`'s comment for why).
 2. Either:

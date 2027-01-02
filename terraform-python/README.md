@@ -22,9 +22,7 @@ either of the other two, and vice versa.
 ## Consumed by
 
 `../terraform-prometheus` reads `app_service_hostname` and `action_group_id`
-via `terraform_remote_state` (its `main_workspace_name` var — update it from
-the old `azure-infra-alderic-hoarau` to `azure-python-alderic-hoarau` if not
-already done).
+via `terraform_remote_state` (its `python_workspace_name` variable).
 
 ## Terraform reference
 

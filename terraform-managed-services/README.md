@@ -2,8 +2,9 @@
 
 TP Java/Angular, piste "services managés": PostgreSQL Flexible Server,
 Azure Managed Redis, Key Vault, Java Web App (backend, on the shared plan),
-Angular Static Web App (frontend), and a Storage container on the shared
-Storage Account.
+Angular Static Web App (frontend), and two Storage containers (exported
+results, question images) on the shared Storage Account. In `prod`, an Azure
+Automation runbook also stops PostgreSQL and the Web App at night.
 
 Depends on `../terraform-core` (VNet, shared Storage Account, `ci_app_deploy`
 identity — read via `terraform_remote_state`, see `main.tf`) and
@@ -18,7 +19,7 @@ the other two, and vice versa.
 
 The Postgres and Redis instances created here are the SAME ones the "AKS"
 track's backend deployment connects to (`azure-quiz-backend`'s
-`deploy-aks.yml`, `SPRING_PROFILES_ACTIVE=aks`). That means this directory
+`aks-deploy.yml`, `SPRING_PROFILES_ACTIVE=aks`). That means this directory
 must exist and be applied before the AKS track's backend can run — but it
 stays a fully separate Terraform state from `../terraform-aks-app`, so the
 two can each be created or destroyed on their own schedule without one
@@ -28,14 +29,14 @@ is expected to keep working.
 ## Setup
 
 1. `../terraform-core` must already be applied.
-2. Create the HCP Terraform Cloud workspace `azure-managed-services-alderic-hoarau`,
+2. Create the HCP Terraform Cloud workspace `azure-quiz-managed-services-alderic-hoarau-nonprod`,
    Execution Mode **Local**.
 3. `terraform init && terraform plan` — review, then `terraform apply`.
 
 ## After applying
 
 - Nothing manual needed for `backend_api_key`: `azure-quiz-frontend`'s
-  `swa-deploy.yml`/`deploy-aks.yml` read the `backend-api-key` secret
+  `swa-deploy.yml`/`aks-deploy.yml` read the `backend-api-key` secret
   straight from Key Vault at deploy time (`az keyvault secret show`), not
   from a GitHub secret. `terraform output backend_api_key` is there for
   debugging only.
