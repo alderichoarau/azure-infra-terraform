@@ -11,9 +11,8 @@
 # Times are fixed UTC (22:00 stop / 06:00 start), same convention as the GitHub Actions cron
 # it replaces -- no DST-following behavior, on purpose.
 #
-# Auth: System Assigned Managed Identity, Contributor on this Resource Group -- same scope
-# the GitHub Actions OIDC service principal already had for this job, nothing narrower was
-# built for either.
+# Auth: System Assigned Managed Identity, with a custom role limited to what the runbook calls:
+# read, start and stop Postgres and the App Service.
 #
 # Prod only, same as the resources it manages.
 # ──────────────────────────────────────────────────────────────────────────────
@@ -32,11 +31,32 @@ resource "azurerm_automation_account" "finops" {
   tags = local.tags
 }
 
-resource "azurerm_role_assignment" "finops_contributor" {
-  count                = var.environment == "prod" ? 1 : 0
-  scope                = data.azurerm_resource_group.rg.id
-  role_definition_name = "Contributor"
-  principal_id         = azurerm_automation_account.finops[0].identity[0].principal_id
+resource "azurerm_role_definition" "finops_schedule" {
+  count       = var.environment == "prod" ? 1 : 0
+  name        = "FinOps Start Stop (${local.resource_suffix})"
+  scope       = data.azurerm_resource_group.rg.id
+  description = "Read, start and stop App Service apps and PostgreSQL Flexible Servers."
+
+  permissions {
+    actions = [
+      "Microsoft.Resources/subscriptions/resourceGroups/read",
+      "Microsoft.Web/sites/read",
+      "Microsoft.Web/sites/start/action",
+      "Microsoft.Web/sites/stop/action",
+      "Microsoft.DBforPostgreSQL/flexibleServers/read",
+      "Microsoft.DBforPostgreSQL/flexibleServers/start/action",
+      "Microsoft.DBforPostgreSQL/flexibleServers/stop/action",
+    ]
+  }
+
+  assignable_scopes = [data.azurerm_resource_group.rg.id]
+}
+
+resource "azurerm_role_assignment" "finops_schedule" {
+  count              = var.environment == "prod" ? 1 : 0
+  scope              = data.azurerm_resource_group.rg.id
+  role_definition_id = azurerm_role_definition.finops_schedule[0].role_definition_resource_id
+  principal_id       = azurerm_automation_account.finops[0].identity[0].principal_id
 }
 
 # runbook_type "PowerShell72" (not a custom Runtime Environment): Az.Accounts (incl.

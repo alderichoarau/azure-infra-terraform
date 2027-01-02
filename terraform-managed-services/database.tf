@@ -68,8 +68,7 @@ resource "azurerm_private_dns_zone_virtual_network_link" "postgres" {
 # public access from any Azure service within Azure to this server" — the
 # same rule the portal's own checkbox creates. Meaningfully narrower than a
 # real 0.0.0.0-255.255.255.255 "allow the whole internet" rule (AKS's outbound
-# IP is dynamic/unpinned today, see the deploy-aks.yml TODO, so a real IP
-# range isn't pinnable yet) while still covering the shared cluster's nodes.
+# IP is dynamic, so there is no fixed range to allow) while still covering the shared cluster's nodes.
 resource "azurerm_postgresql_flexible_server_firewall_rule" "allow_azure_services" {
   count = var.postgres_public_access ? 1 : 0
 

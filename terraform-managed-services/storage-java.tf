@@ -14,8 +14,8 @@
 # network layer: shared_access_key_enabled = false on the account (already the
 # case, see ../terraform-core/storage.tf's module) means nobody gets in with
 # an account key, only with an Azure AD identity holding a role on this
-# specific container — and only the Java backend's managed identity gets one,
-# below. Same category of trade-off as app-service-java.tf's CORS + API key
+# specific container — only the Java backend's managed identity (below) and the
+# app repos' CI, which signs the AKS track's SAS (ci-app-deploy-roles.tf). Same category of trade-off as app-service-java.tf's CORS + API key
 # for the same underlying reason (an existing shared resource whose other
 # tenants can't be touched).
 # ──────────────────────────────────────────────────────────────────────────────
