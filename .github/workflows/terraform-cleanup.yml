@@ -57,10 +57,12 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Destroy each directory (reverse dependency order)
+        env:
+          AZURE_OWNER: ${{ secrets.AZURE_OWNER }}
         run: |
           SUMMARY_FILE="$RUNNER_TEMP/summary.md"
           echo "## Terraform Weekly Cleanup" > "$SUMMARY_FILE"
-          echo "- **Owner**   : ${{ secrets.AZURE_OWNER }}" >> "$SUMMARY_FILE"
+          echo "- **Owner**   : $AZURE_OWNER" >> "$SUMMARY_FILE"
           echo "- **Trigger** : ${{ github.event_name }}" >> "$SUMMARY_FILE"
           echo "" >> "$SUMMARY_FILE"
 

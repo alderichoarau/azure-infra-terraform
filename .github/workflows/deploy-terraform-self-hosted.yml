@@ -118,11 +118,13 @@ jobs:
 
       - name: Run action on each directory
         id: run
+        env:
+          AZURE_OWNER: ${{ secrets.AZURE_OWNER }}
         run: |
           SUMMARY_FILE="$RUNNER_TEMP/summary.md"
           echo "## Terraform Deploy (self-hosted) — ${{ inputs.action }} (${{ inputs.environment }})" > "$SUMMARY_FILE"
           echo "- **Environment** : ${{ inputs.environment }}" >> "$SUMMARY_FILE"
-          echo "- **Owner**  : ${{ secrets.AZURE_OWNER }}" >> "$SUMMARY_FILE"
+          echo "- **Owner**  : $AZURE_OWNER" >> "$SUMMARY_FILE"
           echo "- **Branch** : ${{ github.ref_name }}" >> "$SUMMARY_FILE"
           echo "- **Actor**  : @${{ github.actor }}" >> "$SUMMARY_FILE"
           echo "" >> "$SUMMARY_FILE"
@@ -192,6 +194,10 @@ jobs:
                   ;;
                 destroy)
                   terraform destroy -input=false -auto-approve -no-color
+                  ;;
+                *)
+                  echo "::error::Unknown action '${{ inputs.action }}'."
+                  exit 1
                   ;;
               esac
             )
